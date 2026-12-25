@@ -55,7 +55,7 @@ jobs:
               print('Could not download the source playlist.', file=sys.stderr)
               raise SystemExit(1)
           PY
-          args=(-o out -t 2000 -p 4 -r 1 -d 250)
+          args=(-o out -t 2000 -p 10 -r 1 -d 250)
           if [ -n "$PROXY_URL" ]; then args+=(-x "$PROXY_URL"); fi
           iptv-checker "${args[@]}" out/source.m3u
       - name: Build ready playlist and filtered guide
