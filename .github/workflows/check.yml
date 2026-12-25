@@ -18,7 +18,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -28,7 +28,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg
       - name: Install iptv-checker
-        run: npm install --global iptv-checker
+        run: |
+          npm install --global iptv-checker@0.30.3
+          iptv-checker --help
       - name: Check playlist
         env:
           PLAYLIST_URL: ${{ secrets.PLAYLIST_URL }}
