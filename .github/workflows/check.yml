@@ -38,9 +38,24 @@ jobs:
             echo 'PLAYLIST_URL repository secret is missing.' >&2
             exit 1
           fi
+          mkdir -p out
+          python3 - <<'PY'
+          import os
+          import sys
+          import urllib.request
+
+          try:
+              with urllib.request.urlopen(os.environ['PLAYLIST_URL'], timeout=60) as response:
+                  data = response.read()
+              with open('out/source.m3u', 'wb') as playlist:
+                  playlist.write(data)
+          except Exception:
+              print('Could not download the source playlist.', file=sys.stderr)
+              raise SystemExit(1)
+          PY
           args=(-o out -t 2000 -p 4 -r 1 -d 250)
           if [ -n "$PROXY_URL" ]; then args+=(-x "$PROXY_URL"); fi
-          printf '%s' "$PLAYLIST_URL" | iptv-checker "${args[@]}"
+          iptv-checker "${args[@]}" out/source.m3u
       - name: Build ready playlist and filtered guide
         if: ${{ hashFiles('out/online.m3u') != '' }}
         env:
