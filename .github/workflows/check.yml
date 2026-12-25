@@ -77,8 +77,7 @@ jobs:
         if: ${{ hashFiles('out/playlist.m3u') != '' }}
         run: |
           if [ ! -s out/playlist.m3u ]; then exit 0; fi
-          git add -- out/playlist.m3u
-          if [ -f out/epg.xml.gz ]; then git add -- out/epg.xml.gz; fi
+          git add -A -- out
           if git diff --cached --quiet; then
             echo 'Ready playlist and guide are unchanged.'
             exit 0

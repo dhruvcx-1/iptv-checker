@@ -10,6 +10,7 @@ OUT = Path("out")
 SOURCE = OUT / "online.m3u"
 PLAYLIST = OUT / "playlist.m3u"
 GUIDE = OUT / "epg.xml.gz"
+PLAIN_GUIDE = OUT / "epg.xml"
 
 
 def attribute(text, name):
@@ -45,6 +46,8 @@ def read_channels():
 def filtered_guide(ids):
     url = os.environ.get("EPG_URL", "").strip()
     if not url:
+        PLAIN_GUIDE.unlink(missing_ok=True)
+        GUIDE.unlink(missing_ok=True)
         return False
     request = urllib.request.Request(url, headers={"User-Agent": "iptv-checker-playlist-builder/1.0"})
     with urllib.request.urlopen(request, timeout=120) as response:
@@ -64,9 +67,8 @@ def filtered_guide(ids):
 
     xml_data = ET.tostring(root, encoding="utf-8", xml_declaration=True)
     OUT.mkdir(parents=True, exist_ok=True)
-    with GUIDE.open("wb") as raw:
-        with gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as compressed:
-            compressed.write(xml_data)
+    PLAIN_GUIDE.write_bytes(xml_data)
+    GUIDE.unlink(missing_ok=True)
     return True
 
 
@@ -80,7 +82,7 @@ def main():
     has_guide = filtered_guide(ids)
     header = "#EXTM3U"
     if has_guide:
-        guide_url = base + "/out/epg.xml.gz"
+        guide_url = base + "/out/epg.xml"
         header += ' url-tvg="' + guide_url + '" x-tvg-url="' + guide_url + '"'
     with PLAYLIST.open("w", encoding="utf-8", newline="\n") as output:
         output.write(header + "\n")

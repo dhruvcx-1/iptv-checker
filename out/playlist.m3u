@@ -1,4 +1,4 @@
-#EXTM3U url-tvg="https://githubusercontent.com/dhruvcx-1/iptv-checker/master/out/epg.xml.gz" x-tvg-url="https://githubusercontent.com/dhruvcx-1/iptv-checker/master/out/epg.xml.gz"
+#EXTM3U url-tvg="https://githubusercontent.com/dhruvcx-1/iptv-checker/master/out/epg.xml" x-tvg-url="https://githubusercontent.com/dhruvcx-1/iptv-checker/master/out/epg.xml"
 #EXTINF:-1 tvg-id="USAJ3504502A" tvg-chno="2861" tvg-logo="https://tvpnlogopus.samsungcloud.tv/platform/image/sourcelogo/vc/00/02/34/USAJ3504502A_20260421T141927SQUARE.png" group-title="Anime (15)" subs="1",Anime All day
 https://jmp2.uk/stvp-USAJ3504502A
 #EXTINF:-1 tvg-id="AnimexHIDIVE.us" tvg-chno="2862" tvg-logo="https://i.imgur.com/v0BlxCa.png" group-title="Anime (15)" subs="1" audio-tracks="2",Anime x HIDIVE

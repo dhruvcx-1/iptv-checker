@@ -3,4 +3,4 @@
 /output/
 /out/*
 !/out/playlist.m3u
-!/out/epg.xml.gz
+!/out/epg.xml
