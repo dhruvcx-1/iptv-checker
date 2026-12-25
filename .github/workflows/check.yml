@@ -1,0 +1,68 @@
+name: Check IPTV playlist
+
+on:
+  schedule:
+    - cron: '0 3 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Install iptv-checker
+        run: npm install --global iptv-checker
+      - name: Check playlist
+        env:
+          PLAYLIST_URL: ${{ secrets.PLAYLIST_URL }}
+          PROXY_URL: ${{ secrets.PROXY_URL }}
+        run: |
+          if [ -z "$PLAYLIST_URL" ]; then
+            echo 'PLAYLIST_URL repository secret is missing.' >&2
+            exit 1
+          fi
+          args=(-o out -t 2000 -p 4 -r 1 -d 250)
+          if [ -n "$PROXY_URL" ]; then args+=(-x "$PROXY_URL"); fi
+          printf '%s' "$PLAYLIST_URL" | iptv-checker "${args[@]}"
+      - name: Build ready playlist and filtered guide
+        if: ${{ hashFiles('out/online.m3u') != '' }}
+        env:
+          REPO_RAW_BASE: https://githubusercontent.com/${{ github.repository }}/${{ github.event.repository.default_branch }}
+          EPG_URL: ${{ secrets.EPG_URL }}
+        run: |
+          if [ ! -s out/online.m3u ]; then
+            echo 'out/online.m3u is empty; skipping ready playlist build.'
+            exit 0
+          fi
+          python3 scripts/build_ready_playlist.py
+      - name: Commit ready playlist
+        if: ${{ hashFiles('out/playlist.m3u') != '' }}
+        run: |
+          if [ ! -s out/playlist.m3u ]; then exit 0; fi
+          git add -- out/playlist.m3u
+          if [ -f out/epg.xml.gz ]; then git add -- out/epg.xml.gz; fi
+          if git diff --cached --quiet; then
+            echo 'Ready playlist and guide are unchanged.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update working IPTV playlist'
+          git push

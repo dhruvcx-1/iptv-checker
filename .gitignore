@@ -1,3 +1,6 @@
 /node_modules/
 /iptv-checker_*/
 /output/
+/out/*
+!/out/playlist.m3u
+!/out/epg.xml.gz
